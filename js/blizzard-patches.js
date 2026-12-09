@@ -236,7 +236,7 @@
     };
   }
 
-  // The copy holds one <section data-source="..."> per Blizzard page (current and previous month).
+  // The copy holds one <section data-source="..."> per Blizzard page (the current month and two before it).
   function parsePage(html, heroKey) {
     // Parse into an inert document: no scripts run and no images load.
     const doc = document.implementation.createHTMLDocument('');

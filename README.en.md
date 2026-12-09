@@ -37,7 +37,7 @@ English texts of the data sit in the same files right after the Czech ones, in f
 
 ## Automatic patch notes
 
-A browser can't load Blizzard's page directly (no CORS), so every 12 hours a GitHub Action copies it to `data/blizzard-patch-notes.html` and commits only when something changed. The site parses the copy with jQuery on each visit and keeps it in the browser cache for 12 hours. When the Action brings a new version, the cache is dropped right away.
+A browser can't load Blizzard's page directly (no CORS), so every 12 hours a GitHub Action copies it to `data/blizzard-patch-notes.html` and commits only when something changed. It copies the patch notes of the current month and the two before it (`MONTHS_BACK` in `scripts/mirror_patch_notes.py`); older automatic patches drop off the site and are left to Blizzard's. The site parses the copy with jQuery on each visit and keeps it in the browser cache for 12 hours. When the Action brings a new version, the cache is dropped right away.
 
 The site shows automatic patches only when they are newer than the last Czech summary in `data/patches.json` (labelled "Auto · EN" in Czech, "Auto" in English). Once the Czech summary is written, the automatic English versions up to and including its date disappear. The Action can be run by hand under Actions → Patch notes → Run workflow.
 

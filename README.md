@@ -37,7 +37,7 @@ Anglické texty dat jsou ve stejných souborech hned za českými, v poli s př�
 
 ## Automatické patch notes
 
-Prohlížeč nesmí stáhnout stránku Blizzardu napřímo (chybí CORS), proto ji každých 12 hodin zkopíruje GitHub Action do `data/blizzard-patch-notes.html` a commitne jen tehdy, když se něco změnilo. Web si kopii při návštěvě rozparsuje přes jQuery a podrží v cache prohlížeče 12 hodin. Když Action přinese novou verzi, cache se zahodí hned.
+Prohlížeč nesmí stáhnout stránku Blizzardu napřímo (chybí CORS), proto ji každých 12 hodin zkopíruje GitHub Action do `data/blizzard-patch-notes.html` a commitne jen tehdy, když se něco změnilo. Kopíruje patch notes z aktuálního a dvou předchozích měsíců (`MONTHS_BACK` ve `scripts/mirror_patch_notes.py`); starší automatické patche z webu zmizí, ty jsou už jen na webu Blizzardu. Web si kopii při návštěvě rozparsuje přes jQuery a podrží v cache prohlížeče 12 hodin. Když Action přinese novou verzi, cache se zahodí hned.
 
 Na webu se automaticky ukazují jen patche novější než poslední české shrnutí v `data/patches.json` (se štítkem „Auto · EN“). Jakmile české shrnutí dopíšeš, automatické anglické verze do jeho data včetně zmizí. Ručně jde Action spustit v záložce Actions → Patch notes → Run workflow.
 

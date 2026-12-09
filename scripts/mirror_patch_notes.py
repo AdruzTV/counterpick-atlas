@@ -2,7 +2,7 @@
 
 Browsers can't load Blizzard's page from our site (no CORS), so .github/workflows/patch-notes.yml runs this
 every 12 hours and js/blizzard-patches.js parses the copy with jQuery. Only the patch notes part of the
-current and previous month's pages is kept. data/status.json gets lastCheck on every run and
+pages of the current month and the MONTHS_BACK months before it is kept. data/status.json gets lastCheck on every run and
 patchNotesUpdated whenever the copy changed (the site drops its 12 h cache when that moves).
 """
 import json
@@ -19,6 +19,7 @@ OUT = ROOT / 'data' / 'blizzard-patch-notes.html'
 STATUS = ROOT / 'data' / 'status.json'
 BASE = 'https://overwatch.blizzard.com/en-us/news/patch-notes/'
 UA = 'Mozilla/5.0 (compatible; CounterAtlas/1.0; +https://adruztv.github.io/counterpick-atlas/)'
+MONTHS_BACK = 2  # previous months kept next to the current one
 
 
 class BodySpan(HTMLParser):
@@ -62,8 +63,10 @@ def patch_notes(url):
 
 def main():
     now = datetime.now(ZoneInfo('Europe/Prague')).replace(microsecond=0)
-    prev = now.replace(day=1) - timedelta(days=1)
-    sources = [BASE, f'{BASE}live/{prev.year}/{prev.month:02d}']
+    sources, month = [BASE], now.replace(day=1)
+    for _ in range(MONTHS_BACK):
+        month = (month - timedelta(days=1)).replace(day=1)
+        sources.append(f'{BASE}live/{month.year}/{month.month:02d}')
 
     parts = []
     for i, url in enumerate(sources):
