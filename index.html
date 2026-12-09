@@ -192,15 +192,17 @@
     if (!d || !isDate(d.date)) return null;
     // Czech numbers in English: "6,5" -> "6.5", "35 %" -> "35%"
     const val = v => v && I18n.lang === 'en' ? String(v).replace(/(\d),(\d)/g, '$1.$2').replace(/(\d) %/g, '$1%') : v;
+    const intros = heroIntros(d);
+    const lead = intros.length ? t(intros.length === 1 ? 'patch.newHeroLead' : 'patch.newHeroesLead', { names: intros.map(h => h.title).join(', ') }) + ' ' : '';
     return {
       id: 'p-' + String(id).replace(/[^a-zA-Z0-9_-]/g, ''),
       date: d.date,
       kind: String(inLang(d, 'kind') || 'Patch'),
       title: String(inLang(d, 'title') || t('patch.title')),
-      summary: String(inLang(d, 'summary') || ''),
+      summary: lead + String(inLang(d, 'summary') || ''),
       url: safeUrl(d.url),
       auto: d.auto === true,
-      highlights: arr(d.highlights).filter(h => h && h.title).map(h => ({ tag: inLang(h, 'tag'), title: inLang(h, 'title'), text: inLang(h, 'text') })),
+      highlights: intros.concat(arr(d.highlights).filter(h => h && h.title).map(h => ({ tag: inLang(h, 'tag'), title: inLang(h, 'title'), text: inLang(h, 'text') }))),
       heroes: arr(d.heroes)
         .filter(c => c && HM[c.key])
         .map(c => ({
@@ -208,6 +210,16 @@
           changes: arr(c.changes).filter(ch => ch && ch.a).map(ch => ({ a: inLang(ch, 'a'), t: inLang(ch, 't'), from: val(inLang(ch, 'from')), to: val(inLang(ch, 'to')) })),
         })),
     };
+  }
+
+  // A scraped patch that adds a hero (newHeroes from js/blizzard-patches.js) opens with a "New hero" highlight, and
+  // so with their artwork (patchArt). Its text is the hand-written intro / intro_en from data/heroes.json when the
+  // hero has one, else Blizzard's sentence about the hero, else the hero's description.
+  function heroIntros(d) {
+    return arr(d.newHeroes).filter(n => n && HM[n.key]).map(n => {
+      const h = HM[n.key];
+      return { tag: t('patch.newHero'), title: h.name, text: String(inLang(h, 'intro') || n.text || h.desc || '') };
+    });
   }
 
   // Corner flags: each hero's newest change in the newest patches that changed heroes (a bug fix patch doesn't count).

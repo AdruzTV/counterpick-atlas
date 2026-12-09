@@ -47,6 +47,7 @@ The same Action compares the hero list in OverFast API with `data/heroes.json` (
 
 - The Action never changes or removes existing heroes. When a patch changes health or abilities, they have to be updated by hand.
 - A new hero gets no counters or style (`data/matchups.json`, `data/synergies.json`), those are written by hand.
+- The automatic patch that adds the hero ("… has been added to the Damage roster") opens like a Czech summary of a new season: the hero's artwork, "New hero: …" in the summary and a "New hero" highlight. Its text is Blizzard's sentence about the hero from the patch notes (in English). A hand-written intro in both languages can go into the hero's entry in `data/heroes.json` as `intro` and `intro_en`; the Action leaves existing heroes alone, so it stays.
 - When OverFast or an image download fails, the Action only prints a warning, the rest finishes and the hero is tried again 12 hours later.
 - **Test**: Actions → Patch notes → Run workflow, enter the key of an existing hero (say `ana`) in the *test_hero* field. The Action adds it again to a copy of the data outside the repository, shows the new entry and its differences from the existing one in the log of the *Test adding a hero* step, and puts the copy of the data and images in Artifacts. Nothing from the test goes into the repository. Locally (with Python and Pillow) the same without writing anything: `python scripts/update_heroes.py --dry-run --readd ana`.
 

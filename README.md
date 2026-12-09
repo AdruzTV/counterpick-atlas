@@ -47,6 +47,7 @@ Stejná Action porovná seznam hrdinů v OverFast API s `data/heroes.json` (`scr
 
 - Stávající hrdiny Action nemění ani nemaže. Když patch změní životy nebo schopnosti, je potřeba je přepsat ručně.
 - Countery a styl (`data/matchups.json`, `data/synergies.json`) nový hrdina nedostane, ty se dopisují ručně.
+- Automatický patch, který hrdinu přidává („… has been added to the Damage roster“), začne jako české shrnutí nové sezóny: artworkem hrdiny, větou „Nový hrdina: …“ ve shrnutí a kartou „Nový hrdina“. Její text je věta o hrdinovi z patch notes Blizzardu (anglicky). Vlastní úvod v obou jazycích jde zapsat do záznamu hrdiny v `data/heroes.json` jako `intro` a `intro_en`; stávající hrdiny Action nemění, takže tam zůstane.
 - Když OverFast nebo stahování obrázků selže, Action jen vypíše varování, zbytek doběhne a hrdina se zkusí přidat znovu za 12 hodin.
 - **Test**: Actions → Patch notes → Run workflow, do pole *test_hero* napiš klíč existujícího hrdiny (třeba `ana`). Action ho přidá znovu do kopie dat mimo repozitář, v logu kroku *Test adding a hero* ukáže nový záznam a jeho rozdíly proti stávajícímu, a kopii dat i obrázků dá do Artifacts. Do repozitáře z testu nic nejde. Lokálně (s Pythonem a Pillow) totéž bez zápisu: `python scripts/update_heroes.py --dry-run --readd ana`.
 

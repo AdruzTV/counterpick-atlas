@@ -11,7 +11,7 @@
   const SOURCE = ((window.CounterpickCore && CounterpickCore.REMOTE) || '') + 'data/blizzard-patch-notes.html';
   const BASE = 'https://overwatch.blizzard.com/en-us/news/patch-notes/';
   const TTL = 12 * 60 * 60 * 1000;
-  const STORE = 'cpa:blizzard-patches:v1';
+  const STORE = 'cpa:blizzard-patches:v2';
   const MAX_HIGHLIGHTS = 8;
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const t = (key, params) => I18n.t(key, params);
@@ -50,6 +50,8 @@
   };
   const UPDATE_TITLES = { 'general': 'bp.generalChanges', 'general changes': 'bp.generalChanges', 'item changes': 'bp.itemChanges' };
   const GENERIC_SECTIONS = /^(general updates|hotfix update|hero updates|hero reworks|tank|damage|support|bug fixes|core game updates|competitive play updates|stadium updates|map updates)$/i;
+  // "Hudson has been added to the Damage roster (Subrole: Specialist)." marks a new hero (not a Stadium addition).
+  const ROSTER_ADD = /^(.+?)\s+(?:has|have)\s+been\s+added\s+to\s+the\s+(?:(?:tank|damage|support)\s+)?roster\b/i;
 
   const clean = s => String(s || '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -154,6 +156,16 @@
     if (!when) return null;
     const heroes = {}, order = [], highlights = [], titles = [];
 
+    // New heroes, each with Blizzard's own sentence about them (usually in the season intro). index.html opens the
+    // patch with them: artwork and a "New hero" highlight.
+    const said = texts($p, 'p').map(function () { return clean($(this).text()); }).get().join(' ').split(/(?<=[.!?])\s+/);
+    const newHeroes = [];
+    texts($p, 'li, p').each(function () {
+      const m = clean($(this).text()).match(ROSTER_ADD), key = m && heroKey[norm(m[1])];
+      if (!key || newHeroes.some(h => h.key === key)) return;
+      newHeroes.push({ key, text: cut(said.find(s => s.includes(m[1]) && /\bnew\b/i.test(s) && !ROSTER_ADD.test(s)) || '', 220) });
+    });
+
     $p.find('.PatchNotes-section').each(function () {
       const $s = $(this);
       const title = clean($s.find('.PatchNotes-sectionTitle').first().text());
@@ -193,7 +205,8 @@
       });
       if (!$heroes.length && !$s.find('.PatchNotesGeneralUpdate').length && !/hotfix/i.test(title)) {
         const text = clean(texts($s, 'li, p').first().text());
-        if (text) highlights.push({ tag, title, text: cut(text, 220) });
+        // A roster line about a new hero is left to the hero's own highlight.
+        if (text && !(newHeroes.length && ROSTER_ADD.test(text))) highlights.push({ tag, title, text: cut(text, 220) });
       }
     });
 
@@ -212,7 +225,8 @@
     return {
       date: when.date,
       heroes: list,
-      highlights: highlights.slice(0, MAX_HIGHLIGHTS),
+      highlights: highlights.slice(0, Math.max(0, MAX_HIGHLIGHTS - newHeroes.length)),
+      newHeroes,
       kind,
       summary: t('bp.summary') + (list.length ? t('bp.summaryHeroes', { n: list.length, tally }) : ''),
       title: special || (kind === 'Hotfix' ? 'Hotfix' : t('bp.update')),

@@ -78,6 +78,12 @@
     "r": "Anti-heal granát omezí výdrž ve Fortify",
     "r_en": "Anti-heal grenade cuts her staying power in Fortify",
     "s": 1
+   },
+   {
+    "k": "hudson",
+    "r": "Uspání hned po High Line zastaví dive",
+    "r_en": "Sleep Dart right after High Line stops the dive",
+    "s": 1
    }
   ],
   "key": "ana"
@@ -294,6 +300,12 @@
     "k": "lucio",
     "r": "Whip Shot shodí ze zdi",
     "r_en": "Whip Shot knocks him off the wall",
+    "s": 1
+   },
+   {
+    "k": "hudson",
+    "r": "Whip Shot ho odhodí a zbroj tlumí čtyři střely z pistole",
+    "r_en": "Whip Shot knocks him back and armor softens his four-shot handgun",
     "s": 1
    }
   ],
@@ -782,6 +794,40 @@
  {
   "goodVs": [
    {
+    "k": "widowmaker",
+    "r": "High Line ho rychle dostane k ní a deštník zablokuje výstřel",
+    "r_en": "High Line gets him to her fast and the umbrella blocks her shot",
+    "s": 1
+   },
+   {
+    "k": "hanzo",
+    "r": "Deštník zastaví šípy a zblízka Hanzo nestíhá",
+    "r_en": "The umbrella stops his arrows, and up close Hanzo can’t keep up",
+    "s": 1
+   },
+   {
+    "k": "zenyatta",
+    "r": "Roughhouse ho zpomalí a Zenyatta nemá čím utéct",
+    "r_en": "Roughhouse slows him and Zenyatta has no way to escape",
+    "s": 1
+   },
+   {
+    "k": "illari",
+    "r": "Hákem se k ní dostane a zblízka nemá kam uniknout",
+    "r_en": "The grapple gets him to her, and up close she has nowhere to go",
+    "s": 1
+   }
+  ],
+  "key": "hudson",
+  "review": {
+   "reason": "Nový hrdina. Countery vychází ze schopností, zatím nejsou ověřené ve hře.",
+   "reason_en": "A new hero. The counters are based on his abilities and not yet tested in the game.",
+   "since": "2026-12-08"
+  }
+ },
+ {
+  "goodVs": [
+   {
     "k": "pharah",
     "r": "Solar Rifle trefí letce z dálky",
     "r_en": "Solar Rifle hits flyers from range",
@@ -1095,6 +1141,12 @@
     "r": "Zpomalení zastaví rychlý flank",
     "r_en": "The slow stops a fast flank",
     "s": 1
+   },
+   {
+    "k": "hudson",
+    "r": "Zpomalení a Ice Wall ho odříznou po High Line",
+    "r_en": "Slow and Ice Wall cut him off after High Line",
+    "s": 1
    }
   ],
   "key": "mei"
@@ -1287,6 +1339,12 @@
     "k": "ramattra",
     "r": "Mimo dosah Pummelu i Annihilation",
     "r_en": "Out of reach of Pummel and Annihilation",
+    "s": 1
+   },
+   {
+    "k": "hudson",
+    "r": "Ve vzduchu mimo dosah pistole i háku",
+    "r_en": "In the air, out of reach of his handgun and grapple",
     "s": 1
    }
   ],
