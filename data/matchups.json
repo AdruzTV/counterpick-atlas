@@ -1067,9 +1067,9 @@
   "goodVs": [
    {
     "k": "dva",
-    "r": "Trvalá palba roztaví mech, Matrix nepomůže",
-    "r_en": "Sustained fire melts the mech, Matrix doesn’t help",
-    "s": 2
+    "r": "Trvalá palba přečká Defense Matrix",
+    "r_en": "Sustained fire outlasts Defense Matrix",
+    "s": 1
    },
    {
     "k": "winston",
@@ -1716,20 +1716,20 @@
    },
    {
     "k": "mauga",
-    "r": "Cyberspace sníží poškození i léčení na polovinu",
-    "r_en": "Cyberspace halves damage and healing",
+    "r": "Cyberspace sníží poškození i léčení o 40 %",
+    "r_en": "Cyberspace cuts damage and healing by 40%",
     "s": 1
    },
    {
     "k": "doctrine",
-    "r": "Cyberspace sníží léčení na polovinu",
-    "r_en": "Cyberspace halves the healing",
+    "r": "Cyberspace sníží léčení o 40 %",
+    "r_en": "Cyberspace cuts the healing by 40%",
     "s": 1
    },
    {
     "k": "wuyang",
-    "r": "Cyberspace sníží léčení na polovinu",
-    "r_en": "Cyberspace halves the healing",
+    "r": "Cyberspace sníží léčení o 40 %",
+    "r_en": "Cyberspace cuts the healing by 40%",
     "s": 1
    }
   ],
