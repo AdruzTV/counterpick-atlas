@@ -202,7 +202,8 @@
       summary: lead + String(inLang(d, 'summary') || ''),
       url: safeUrl(d.url),
       auto: d.auto === true,
-      highlights: intros.concat(arr(d.highlights).filter(h => h && h.title).map(h => ({ tag: inLang(h, 'tag'), title: inLang(h, 'title'), text: inLang(h, 'text') }))),
+      highlights: intros.concat(arr(d.highlights).filter(h => h && h.title).map(h => ({ tag: inLang(h, 'tag'), title: inLang(h, 'title'), text: inLang(h, 'text'),
+        items: arr(inLang(h, 'items')).filter(x => typeof x === 'string' && x).slice(0, 10) }))),
       heroes: arr(d.heroes)
         .filter(c => c && HM[c.key])
         .map(c => ({
@@ -218,7 +219,7 @@
   function heroIntros(d) {
     return arr(d.newHeroes).filter(n => n && HM[n.key]).map(n => {
       const h = HM[n.key];
-      return { tag: t('patch.newHero'), title: h.name, text: String(inLang(h, 'intro') || n.text || h.desc || '') };
+      return { tag: t('patch.newHero'), title: h.name, text: String(inLang(h, 'intro') || n.text || h.desc || ''), items: [] };
     });
   }
 
@@ -328,8 +329,9 @@
 
   function patchCard(p, i) {
     const art = patchArt(p);
+    // A highlight with a list (bug fixes) takes the whole width.
     const hl = p.highlights.length ? `<div class="hls">${p.highlights.map(h => `
-      <div class="hl"><span class="k">${esc(h.tag)}</span><strong>${esc(h.title)}</strong><p>${esc(h.text)}</p></div>`).join('')}</div>` : '';
+      <div class="hl${h.items.length ? ' wide' : ''}"><span class="k">${esc(h.tag)}</span><strong>${esc(h.title)}</strong>${h.items.length ? `<ul>${h.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${h.text ? `<p>${esc(h.text)}</p>` : ''}</div>`).join('')}</div>` : '';
     return `<article class="card${art ? ' art' : ''}" aria-labelledby="${p.id}-h">
       ${art ? `<img class="art-img" src="art/${art.key}.jpg" alt="${t('hero.artAlt', { name: esc(art.name) })}" width="1280" height="608" loading="lazy">` : ''}
       <div class="tags">

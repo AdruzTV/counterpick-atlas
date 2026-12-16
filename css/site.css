@@ -187,6 +187,11 @@ a.pill:hover { box-shadow: 0 0 0 2px currentColor; }
 .hl .k { font: 600 13px/1 var(--f-ui); color: var(--orange); }
 .hl strong { display: block; font: 600 18px/1.25 var(--f-ui); margin: 7px 0 4px; }
 .hl p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.hl.wide { grid-column: 1 / -1; }
+.hl ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.hl li + li { margin-top: 4px; }
+.hl li::marker { color: var(--orange); }
+.hl ul + p { margin-top: 8px; }
 .ledger-h { display: flex; align-items: baseline; gap: 10px; font: 600 18px/1.2 var(--f-ui); margin: 30px 0 14px; }
 .ledger-h small { font: 500 14px var(--f-ui); color: var(--ink-2); }
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px; align-items: start; }

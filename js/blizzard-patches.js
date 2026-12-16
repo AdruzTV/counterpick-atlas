@@ -11,8 +11,9 @@
   const SOURCE = ((window.CounterpickCore && CounterpickCore.REMOTE) || '') + 'data/blizzard-patch-notes.html';
   const BASE = 'https://overwatch.blizzard.com/en-us/news/patch-notes/';
   const TTL = 12 * 60 * 60 * 1000;
-  const STORE = 'cpa:blizzard-patches:v2';
+  const STORE = 'cpa:blizzard-patches:v3';
   const MAX_HIGHLIGHTS = 8;
+  const MAX_FIXES = 5;              // bug fixes listed in a patch, the rest only counted
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const t = (key, params) => I18n.t(key, params);
   const cs = () => I18n.lang === 'cs';
@@ -154,7 +155,8 @@
   function parsePatch($p, pageUrl, heroKey) {
     const when = patchDate($p);
     if (!when) return null;
-    const heroes = {}, order = [], highlights = [], titles = [];
+    const heroes = {}, order = [], highlights = [], titles = [], fixes = [];
+    let fixesAt = -1;
 
     // New heroes, each with Blizzard's own sentence about them (usually in the season intro). index.html opens the
     // patch with them: artwork and a "New hero" highlight.
@@ -175,8 +177,18 @@
       const tag = section ? t(section) : $s.find('.PatchNotesMapUpdate').length ? t('bp.map') : /season \d+/i.test(title) ? t('bp.season') : title;
 
       if (/bug fix/i.test(title)) {
-        const n = texts($s, 'li').length;
-        if (n) highlights.push({ tag: t('bp.fixes'), title: t('bp.fixesTitle'), text: t('bp.fixesText', { n }) });
+        // Each fix as Blizzard wrote it, after the hero or map it is about (a short <p> or a hero's name above it).
+        if (fixesAt < 0) fixesAt = highlights.length;
+        let label = '';
+        $s.find('.PatchNotesGeneralUpdate, .PatchNotesHeroUpdate, .PatchNotesHeroUpdate-name, p, li').each(function () {
+          const $el = $(this);
+          if ($el.closest('.PatchNotes-dev').length) return;
+          if ($el.is('.PatchNotesGeneralUpdate, .PatchNotesHeroUpdate')) { label = ''; return; }
+          const txt = clean($el.text());
+          if (!txt || /^developer comments/i.test(txt)) return;
+          if ($el.is('li')) fixes.push(cut(label ? `${label}: ${txt}` : txt, 220));
+          else if (!$el.closest('li').length && txt.length <= 40) label = txt;
+        });
         return;
       }
       if (/hit volume/i.test(title)) {
@@ -209,6 +221,11 @@
         if (text && !(newHeroes.length && ROSTER_ADD.test(text))) highlights.push({ tag, title, text: cut(text, 220) });
       }
     });
+    // All bug fix sections make one highlight, listing the first fixes; the rest are counted.
+    if (fixes.length) {
+      const rest = fixes.length - MAX_FIXES;
+      highlights.splice(fixesAt, 0, { tag: t('bp.fixes'), title: t('bp.fixesTitle'), items: fixes.slice(0, MAX_FIXES), text: rest > 0 ? t('bp.fixesMore', { n: rest }) : '' });
+    }
 
     const list = order.map(key => {
       const h = heroes[key];
