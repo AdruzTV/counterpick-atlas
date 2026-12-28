@@ -11,7 +11,7 @@
   const SOURCE = ((window.CounterpickCore && CounterpickCore.REMOTE) || '') + 'data/blizzard-patch-notes.html';
   const BASE = 'https://overwatch.blizzard.com/en-us/news/patch-notes/';
   const TTL = 12 * 60 * 60 * 1000;
-  const STORE = 'cpa:blizzard-patches:v3';
+  const STORE = 'cpa:blizzard-patches:v4';
   const MAX_HIGHLIGHTS = 8;
   const MAX_FIXES = 5;              // bug fixes listed in a patch, the rest only counted
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -122,21 +122,33 @@
     });
   }
 
+  // Text of a <p> or <li> without a list nested in it: "Mech base health reduced…" may hold its own <li> "Total
+  // health reduced…", which comes up as an item of its own.
+  const ownText = $el => clean($el.clone().children('ul, ol').remove().end().text());
+
   function heroChanges($h) {
     const out = [];
     let label = '';
-    // Perks and general lines: a short <p> names the perk, the <li> items below belong to it.
+    // Perks and general lines: a short <p>, or a <li> with a list of its own, names the perk and the <li> items
+    // below belong to it.
+    const perk = txt => txt.replace(/\.$/, '').replace(/\s*[–-]\s*minor perk$/i, t('bp.minorPerk')).replace(/\s*[–-]\s*major perk$/i, t('bp.majorPerk'));
+    const namesPerk = ($li, txt) => $li.children('ul, ol').length > 0 && /\bperk\.?$/i.test(txt);
     texts($h.find('.PatchNotesHeroUpdate-generalUpdates'), 'p, li').each(function () {
-      const $el = $(this), txt = clean($el.text());
+      const $el = $(this), txt = ownText($el);
+      if (!txt) return;
       if ($el.is('p')) {
-        if ($el.closest('li').length || !txt || txt.length > 60) return;
-        label = txt.replace(/\s*[–-]\s*minor perk$/i, t('bp.minorPerk')).replace(/\s*[–-]\s*major perk$/i, t('bp.majorPerk'));
-      } else out.push(parseChange(label || t('bp.general'), txt));
+        if ($el.closest('li').length || txt.length > 60) return;
+        label = perk(txt);
+      } else if (!namesPerk($el, txt)) {
+        const $up = $el.parent().closest('li'), up = $up.length ? ownText($up) : '';
+        out.push(parseChange((up && namesPerk($up, up) ? perk(up).replace(/ - /g, ' – ') : label) || t('bp.general'), txt));
+      }
     });
     $h.find('.PatchNotesAbilityUpdate').each(function () {
       const a = clean($(this).find('.PatchNotesAbilityUpdate-name').first().text()) || t('bp.general');
       texts($(this).find('.PatchNotesAbilityUpdate-detailList'), 'li').each(function () {
-        out.push(parseChange(a, $(this).text()));
+        const txt = ownText($(this));
+        if (txt) out.push(parseChange(a, txt));
       });
     });
     return out;
@@ -184,7 +196,7 @@
           const $el = $(this);
           if ($el.closest('.PatchNotes-dev').length) return;
           if ($el.is('.PatchNotesGeneralUpdate, .PatchNotesHeroUpdate')) { label = ''; return; }
-          const txt = clean($el.text());
+          const txt = ownText($el);
           if (!txt || /^developer comments/i.test(txt)) return;
           if ($el.is('li')) fixes.push(cut(label ? `${label}: ${txt}` : txt, 220));
           else if (!$el.closest('li').length && txt.length <= 40) label = txt;
@@ -203,6 +215,8 @@
         const h = heroes[key];
         if (/rework/i.test(title)) h.rework = true;
         for (const c of heroChanges($(this))) {
+          // Blizzard lists 5v5 and 6v6 separately: a change made in both is shown once.
+          if (h.changes.some(x => x.a === c.change.a && x.t === c.change.t && x.from === c.change.from && x.to === c.change.to)) continue;
           h.changes.push(c.change);
           if (c.effect) h[c.effect]++;
         }
