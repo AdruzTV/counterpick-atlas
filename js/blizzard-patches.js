@@ -11,7 +11,7 @@
   const SOURCE = ((window.CounterpickCore && CounterpickCore.REMOTE) || '') + 'data/blizzard-patch-notes.html';
   const BASE = 'https://overwatch.blizzard.com/en-us/news/patch-notes/';
   const TTL = 12 * 60 * 60 * 1000;
-  const STORE = 'cpa:blizzard-patches:v4';
+  const STORE = 'cpa:blizzard-patches:v5';
   const MAX_HIGHLIGHTS = 8;
   const MAX_FIXES = 5;              // bug fixes listed in a patch, the rest only counted
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -126,9 +126,13 @@
   // health reduced…", which comes up as an item of its own.
   const ownText = $el => clean($el.clone().children('ul, ol').remove().end().text());
 
+  // A change written all in italics (see the note about them in parsePatch).
+  const isItalic = $li => clean($li.children('em, i').text()) === ownText($li);
+
   function heroChanges($h) {
     const out = [];
     let label = '';
+    const add = ($li, a, txt) => out.push(Object.assign(parseChange(a, txt), { italic: isItalic($li) }));
     // Perks and general lines: a short <p>, or a <li> with a list of its own, names the perk and the <li> items
     // below belong to it.
     const perk = txt => txt.replace(/\.$/, '').replace(/\s*[–-]\s*minor perk$/i, t('bp.minorPerk')).replace(/\s*[–-]\s*major perk$/i, t('bp.majorPerk'));
@@ -141,14 +145,14 @@
         label = perk(txt);
       } else if (!namesPerk($el, txt)) {
         const $up = $el.parent().closest('li'), up = $up.length ? ownText($up) : '';
-        out.push(parseChange((up && namesPerk($up, up) ? perk(up).replace(/ - /g, ' – ') : label) || t('bp.general'), txt));
+        add($el, (up && namesPerk($up, up) ? perk(up).replace(/ - /g, ' – ') : label) || t('bp.general'), txt);
       }
     });
     $h.find('.PatchNotesAbilityUpdate').each(function () {
       const a = clean($(this).find('.PatchNotesAbilityUpdate-name').first().text()) || t('bp.general');
       texts($(this).find('.PatchNotesAbilityUpdate-detailList'), 'li').each(function () {
         const txt = ownText($(this));
-        if (txt) out.push(parseChange(a, txt));
+        if (txt) add($(this), a, txt);
       });
     });
     return out;
@@ -169,6 +173,11 @@
     if (!when) return null;
     const heroes = {}, order = [], highlights = [], titles = [], fixes = [];
     let fixesAt = -1;
+    const name = clean($p.find('.PatchNotes-patchTitle').first().text());
+    // Hero changes come in "5v5 Hero Updates", "6v6 Hero Updates" and "Stadium Updates"; the Tank, Damage and Support
+    // sections after them belong to the same mode. '' = every mode.
+    let mode = '';
+    const italicBoth = /apply to both 5v5 and 6v6 are italicized/i.test($p.text());
 
     // New heroes, each with Blizzard's own sentence about them (usually in the season intro). index.html opens the
     // patch with them: artwork and a "New hero" highlight.
@@ -185,6 +194,7 @@
       const title = clean($s.find('.PatchNotes-sectionTitle').first().text());
       const $heroes = $s.find('.PatchNotesHeroUpdate');
       titles.push(title);
+      if (!/^(tank|damage|support)$/i.test(title)) mode = (title.match(/\b(5v5|6v6)\b/i) || [])[0] || (/^stadium\b/i.test(title) ? 'Stadium' : '');
       const section = SECTION_TAGS[title.toLowerCase()];
       const tag = section ? t(section) : $s.find('.PatchNotesMapUpdate').length ? t('bp.map') : /season \d+/i.test(title) ? t('bp.season') : title;
 
@@ -215,9 +225,11 @@
         const h = heroes[key];
         if (/rework/i.test(title)) h.rework = true;
         for (const c of heroChanges($(this))) {
-          // Blizzard lists 5v5 and 6v6 separately: a change made in both is shown once.
-          if (h.changes.some(x => x.a === c.change.a && x.t === c.change.t && x.from === c.change.from && x.to === c.change.to)) continue;
-          h.changes.push(c.change);
+          // A change listed for both 5v5 and 6v6 is shown once, without a mode. Stadium has its own numbers.
+          const m = c.italic && italicBoth ? '' : mode, own = m === 'Stadium';
+          const twin = h.changes.find(x => x.a === c.change.a && x.t === c.change.t && x.from === c.change.from && x.to === c.change.to && (x.mode === 'Stadium') === own);
+          if (twin) { if (twin.mode !== m) twin.mode = ''; continue; }
+          h.changes.push(Object.assign(c.change, { mode: m }));
           if (c.effect) h[c.effect]++;
         }
       });
@@ -263,6 +275,7 @@
       title: special || (kind === 'Hotfix' ? 'Hotfix' : t('bp.update')),
       url: `${pageUrl}#patch-${when.id}`,
       id: when.id,
+      name,
       auto: true,
     };
   }
@@ -272,14 +285,18 @@
     // Parse into an inert document: no scripts run and no images load.
     const doc = document.implementation.createHTMLDocument('');
     const $root = $(doc.body).append($.parseHTML(html, doc, false));
-    const seen = {};
+    const seen = {}, days = {};
+    const isTest = p => /\btest\b/i.test(p.name) ? 1 : 0;
     return $root.find('section[data-source]').map(function () {
       const src = String($(this).attr('data-source') || '');
       const pageUrl = src.indexOf(BASE) === 0 ? src : BASE;
       return $(this).find('.PatchNotes-patch').map(function () { return parsePatch($(this), pageUrl, heroKey); }).get();
     }).get()
-      .filter(p => p && !seen[p.id] && (seen[p.id] = true))
-      .sort((x, y) => y.date.localeCompare(x.date));
+      // The same patch on two pages counts once. Two patches of one day (December 17, 2026: a technical test and a bug
+      // fix update) share Blizzard's id, so the second one gets a number; notes of a test go after the live patch.
+      .filter(p => p && !seen[p.id + p.name] && (seen[p.id + p.name] = true))
+      .sort((x, y) => y.date.localeCompare(x.date) || isTest(x) - isTest(y))
+      .map(p => { const n = days[p.id] = (days[p.id] || 0) + 1; return n > 1 ? Object.assign(p, { id: `${p.id}-${n}` }) : p; });
   }
 
   /* ---------- loading ---------- */

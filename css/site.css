@@ -211,6 +211,9 @@ a.pill:hover { box-shadow: 0 0 0 2px currentColor; }
 .hc-top .k { font: 500 14px var(--f-ui); color: var(--ink-2); }
 .chg { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .chg b { color: var(--ink); font-weight: 600; }
+.chg-m { margin: 12px 0 0; font: 600 13px/1.2 var(--f-ui); color: var(--ink-2); }   /* "Jen 6v6" above the changes of one mode */
+.chg + .chg-m { padding-top: 10px; border-top: 1px solid var(--line); }
+.chg-m + .chg { margin-top: 6px; }
 .delta { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; color: var(--ink); }   /* stays on one line while it fits, a longer value wraps inside the card */
 .delta s { color: var(--ink-2); }
 .delta em { font-style: normal; font-weight: 600; }

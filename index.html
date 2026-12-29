@@ -106,6 +106,7 @@
   const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   const RESET_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
   const SHOWN_PATCHES = 3;          // newest patches shown in full, older ones fold away
+  const MODES = ['5v5', '6v6', 'Stadium'];   // a hero change may apply to one mode only
   const FLAG_PATCHES = 2;           // roster corner flags cover this many newest patches with hero changes
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -208,7 +209,7 @@
         .filter(c => c && HM[c.key])
         .map(c => ({
           key: c.key, verdict: VERDICT[c.verdict] ? c.verdict : 'mixed',
-          changes: arr(c.changes).filter(ch => ch && ch.a).map(ch => ({ a: inLang(ch, 'a'), t: inLang(ch, 't'), from: val(inLang(ch, 'from')), to: val(inLang(ch, 'to')) })),
+          changes: arr(c.changes).filter(ch => ch && ch.a).map(ch => ({ a: inLang(ch, 'a'), t: inLang(ch, 't'), from: val(inLang(ch, 'from')), to: val(inLang(ch, 'to')), mode: MODES.includes(ch.mode) ? ch.mode : '' })),
         })),
     };
   }
@@ -295,6 +296,12 @@
     return `<li><b>${esc(ch.a)}</b>${ch.t ? ' · ' + esc(ch.t) : ''}${delta}</li>`;
   }
 
+  // Changes for every mode first, then those for one mode only under its name.
+  const changeLists = changes => ['', ...MODES].map(m => {
+    const list = changes.filter(ch => ch.mode === m);
+    return list.length ? (m ? `<p class="chg-m">${t('patch.only', { mode: m })}</p>` : '') + `<ul class="chg">${list.map(changeItem).join('')}</ul>` : '';
+  }).join('');
+
   function heroChange(c) {
     const h = HM[c.key];
     return `<div class="hc v-${c.verdict}">
@@ -302,7 +309,7 @@
         <a class="hc-who" href="#${c.key}"><img src="p/${c.key}.jpg" alt="" width="40" height="40" loading="lazy"><span class="nm">${esc(h.name)}</span></a>
         ${pill(c.verdict)}
       </div>
-      <ul class="chg">${c.changes.map(changeItem).join('')}</ul>
+      ${changeLists(c.changes)}
     </div>`;
   }
 
@@ -487,7 +494,7 @@
         <div class="recent">${changes.map(({ p, c }) => `<div class="hc v-${c.verdict}">
           <div class="hc-top"><span class="d">${fmtDate(p.date)}</span><span class="k">${esc(p.kind)}</span>
             <a class="pill ${c.verdict}" href="#${p.id}" title="${t('hero.openPatch')}">${VERDICT[c.verdict].sym} ${verdictLabel(c.verdict)}</a></div>
-          <ul class="chg">${c.changes.map(changeItem).join('')}</ul></div>`).join('')}</div>
+          ${changeLists(c.changes)}</div>`).join('')}</div>
       </section>` : '';
 
     const perks = h.perks && (h.perks.minor.length || h.perks.major.length) ? `<section class="wrap sec h-sec" aria-labelledby="perk-h">

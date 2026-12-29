@@ -68,6 +68,7 @@
     'home.heroesAside': ['{n} hrdinů · značka v rohu = změna v posledních patchích', '{n} heroes · corner badge = changed in recent patches'],
     'patch.heroes': ['Změny hrdinů', 'Hero changes'],
     'patch.heroesN': [n => `${n} ${n === 1 ? 'hrdina' : n < 5 ? 'hrdinové' : 'hrdinů'}`, n => `${n} ${n === 1 ? 'hero' : 'heroes'}`],
+    'patch.only': ['Jen {mode}', '{mode} only'],
     'lane.nerf': ['Oslabení', 'Nerfs'],
     'lane.change': ['Rework a mix', 'Reworks and mixed'],
     'lane.buff': ['Posílení', 'Buffs'],
